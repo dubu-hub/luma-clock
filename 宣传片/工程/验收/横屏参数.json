@@ -1,0 +1,21 @@
+{
+  "filename": "LUMA-流光时钟-横屏.mp4",
+  "profile": "H.264 High, 4:2:0, BT.709",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "frames": 4582,
+  "seconds": 76.36666666666666,
+  "audio": "AAC Stereo 48 kHz",
+  "audio_seconds": 76.36666666666666,
+  "audio_sha256_pcm": "4d3e061c9e87717878cd48f7b2fb8be59ff40d8b7d41b6467c198255f62db0d9",
+  "LUFS": -15.6,
+  "peak_dBTP": -2.5,
+  "MiB": 145.88,
+  "luma_bounds": [
+    35.82,
+    211.16
+  ],
+  "static_frames": 0,
+  "sha256": "8a090df24bcc5cd52645debd07a6dbfc525619addb8d332621c6165c52741896"
+}
