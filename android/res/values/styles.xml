@@ -1,0 +1,11 @@
+<resources>
+    <color name="night">#040610</color>
+    <style name="ClockTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorAccent">#39F4FF</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+    </style>
+</resources>

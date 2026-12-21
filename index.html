@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040610">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="流光时钟">
+  <title>LUMA · 流光时钟</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/apple-touch.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./digits.js" defer></script>
+  <script src="./sound.js" defer></script>
+  <script src="./lights.js" defer></script>
+  <script src="./island.js" defer></script>
+  <script src="./layout.js" defer></script>
+  <script src="./calendar.js" defer></script>
+  <script src="./countdown.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="prism" x2="1" y2="0.35">
+        <stop stop-color="var(--a)"/><stop offset=".5" stop-color="var(--b)"/><stop offset="1" stop-color="var(--d)"/>
+      </linearGradient>
+      <symbol id="mark" viewBox="0 0 44 36">
+        <path d="M3 21 8 11M10 27 21 5M20 31 31 9M32 25 40 9" fill="none" stroke="url(#prism)" stroke-linecap="round" stroke-width="5.6"/>
+      </symbol>
+      <symbol id="settings" viewBox="0 0 24 24">
+        <path d="M9.7 3.3c.5-1.8 4.1-1.8 4.6 0l.1.4a2.4 2.4 0 0 0 3.1 1.4l.4-.1c1.9-.7 3.8 2.6 2.4 4l-.3.3a2.4 2.4 0 0 0 0 3.4l.6.6c1.6 1.5-.4 5-2.5 4.4l-.5-.2a2.4 2.4 0 0 0-3.1 1.6l-.2.8c-.6 2.4-4 2.4-4.6 0l-.2-.8a2.4 2.4 0 0 0-3.1-1.6l-.5.2c-2.1.6-4.1-2.9-2.5-4.4l.6-.6a2.4 2.4 0 0 0 0-3.4L3.7 9C2.3 7.6 4.2 4.3 6.1 5l.4.1a2.4 2.4 0 0 0 3.1-1.4z" transform="translate(0 .2)"/>
+        <circle cx="12" cy="11.8" r="3.25"/>
+      </symbol>
+      <symbol id="widePhone" viewBox="0 0 24 24"><rect x="2" y="5.5" width="20" height="13" rx="3"/><path d="M18.4 10v4"/></symbol>
+      <symbol id="tallPhone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 18.4h4"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M8.5 3.5h-3a2 2 0 0 0-2 2v3m12-5h3a2 2 0 0 1 2 2v3m0 7v3a2 2 0 0 1-2 2h-3m-12-5v3a2 2 0 0 0 2 2h3"/></symbol>
+      <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9h4a2 2 0 0 0 2-2V3m6 0v4a2 2 0 0 0 2 2h4M3 15h4a2 2 0 0 1 2 2v4m6 0v-4a2 2 0 0 1 2-2h4"/></symbol>
+      <symbol id="roll" viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></symbol>
+      <symbol id="flip" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="16" rx="3.4"/><path d="M3 12h18M7 10.5v3m10-3v3"/></symbol>
+      <symbol id="fade" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6.8"/><circle cx="15" cy="12" r="6.8" fill="currentColor" fill-opacity=".38" stroke-opacity=".65"/></symbol>
+      <symbol id="spring" viewBox="0 0 24 24"><path d="M2 13c4 0 4-8.5 7-8.5s3 15 6 15 2-9 7-9"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.2" d="M6.3 4.7v14.6c0 1 .9 1.7 2 1L20 13c.8-.5.8-1.5 0-2L8.3 3.7c-1.1-.7-2 0-2 1Z"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 5.5v13m8-13v13"/></symbol>
+      <symbol id="note" viewBox="0 0 24 24"><path d="M9 17.2V6a1.5 1.5 0 0 1 1.2-1.5l9-1.9c.7-.2 1.2.3 1.2 1.1v11.5M9 9.2l11.4-2.5"/><ellipse cx="5.9" cy="17.8" rx="3.1" ry="2.6"/><ellipse cx="17.3" cy="15.6" rx="3.1" ry="2.6"/></symbol>
+      <symbol id="folder" viewBox="0 0 24 24"><path d="M2.5 7v11a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H12L9.5 4.5h-5a2 2 0 0 0-2 2zM3 10h18"/></symbol>
+      <symbol id="phoneMusic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="4"/><path d="M9 11v2m3-5v8m3-6v4m-4 5h2"/></symbol>
+      <symbol id="mic" viewBox="0 0 24 24"><rect x="8.6" y="2" width="6.8" height="13" rx="3.4"/><path d="M5.2 11.7a6.8 6.8 0 0 0 13.6 0M12 18.5V22M9 22h6"/></symbol>
+      <symbol id="calendarIcon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18m-12.5 5 2.3 2.2 4.7-4.7"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path stroke-width="2.5" d="m5 12 5 5L20 7"/></symbol>
+      <symbol id="islandIcon" viewBox="0 0 24 24"><rect x="1.5" y="6" width="21" height="12" rx="6"/><path d="M6.5 11v2m3-4v6m3-4v2m4.5-1h.5" stroke-linecap="round"/></symbol>
+      <symbol id="timerIcon" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3.5m6 2.5 2-2m-8 8V9"/></symbol>
+    </defs>
+  </svg>
+  <main id="stage">
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="neon" aria-hidden="true">
+      <div class="aura soft"></div><div class="aura bright"></div><div class="filament"></div>
+      <svg id="trails" width="100%" height="100%"><g fill="none" stroke-linecap="round"></g></svg>
+    </div>
+    <div id="surface">
+      <header class="top chrome">
+        <div class="brand" aria-label="LUMA 流光时钟"><svg aria-hidden="true"><use href="#mark"/></svg><span>LUMA</span></div>
+        <nav aria-label="时钟操作">
+          <div class="glass directions" role="group" aria-label="屏幕方向，再点已选方向恢复自动">
+            <button data-direction="landscape" aria-pressed="false" title="横屏"><svg class="icon" aria-hidden="true"><use href="#widePhone"/></svg>横屏</button>
+            <button data-direction="portrait" aria-pressed="false" title="竖屏"><svg class="icon" aria-hidden="true"><use href="#tallPhone"/></svg>竖屏</button>
+          </div>
+          <button id="musicButton" class="glass audio-btn" aria-label="音乐律动" aria-haspopup="dialog">
+            <span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span>音乐律动</span>
+          </button>
+          <button id="invertButton" hidden class="glass circle" aria-label="切换黑白配色" title="切换黑白配色"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+          <button id="settingsButton" class="glass circle" aria-label="时钟设置" title="时钟设置" aria-haspopup="dialog"><svg class="icon"><use href="#settings"/></svg></button>
+          <button id="fullButton" class="glass circle" aria-label="进入全屏" title="进入全屏"><svg class="icon"><use href="#expand"/></svg></button>
+        </nav>
+      </header>
+      <section class="clock" aria-label="当前时间">
+        <div id="calendar">
+          <span id="solarLine"><span id="period" hidden></span><span id="date"></span><i></i><span id="weekday"></span></span>
+          <span id="lunarLine" hidden><i></i><span id="lunarDate"></span></span>
+        </div>
+        <time id="time" role="timer" aria-live="off">
+          <span class="pair hours" aria-hidden="true"></span>
+          <span class="colon" aria-hidden="true"></span>
+          <span class="pair minutes" aria-hidden="true"></span>
+          <span class="colon sec" aria-hidden="true"></span>
+          <span class="pair seconds sec" aria-hidden="true"></span>
+        </time>
+        <div id="countdown" role="timer" aria-live="off" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#calendarIcon"/></svg>
+          <span id="eventLabel"></span><strong id="eventDays"></strong><span id="eventClock"></span>
+        </div>
+      </section>
+      <div class="visual" aria-hidden="true"><canvas id="wave"></canvas></div>
+      <div class="dock chrome">
+        <div id="modes" class="glass" role="group" aria-label="数字切换动效">
+          <div id="selection" aria-hidden="true"></div>
+          <button data-mode="roll" aria-label="垂直滚动" aria-pressed="true"><svg class="icon"><use href="#roll"/></svg><span>垂直</span></button>
+          <button data-mode="flip" aria-label="翻页滚动" aria-pressed="false"><svg class="icon"><use href="#flip"/></svg><span>翻页</span></button>
+          <button data-mode="fade" aria-label="渐变滚动" aria-pressed="false"><svg class="icon"><use href="#fade"/></svg><span>渐变</span></button>
+          <button data-mode="spring" aria-label="弹性滚动" aria-pressed="false"><svg class="icon"><use href="#spring"/></svg><span>弹性</span></button>
+        </div>
+      </div>
+      <span class="watermark">学家多酒团队</span>
+    </div>
+  </main>
+  <dialog id="musicSheet" aria-labelledby="musicTitle">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="sheet-title"><h2 id="musicTitle">音乐律动</h2><button class="close" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></div>
+      <p class="lead" id="musicLead">选择声音来源，让光波和边框跟着节奏起伏。</p>
+      <div class="rows">
+        <button class="row" id="phoneAudio" hidden aria-pressed="false">
+          <svg class="icon" id="phoneIcon" aria-hidden="true"><use href="#phoneMusic"/></svg>
+          <span class="levels" id="phoneMeter" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="name">手机音乐<small id="phoneInfo">跟随其他应用播放的音乐</small></span><span class="switch" aria-hidden="true"></span>
+        </button>
+        <button class="row" id="demo"><svg class="icon"><use href="#note"/></svg><span class="name">蓝调时刻<small>内置音乐 · 循环播放</small></span><svg class="icon action"><use href="#play"/></svg></button>
+        <button class="row" id="local"><svg class="icon"><use href="#folder"/></svg><span class="name">本地音乐<small id="filename">从设备选择音频文件</small></span><svg class="icon action"><use href="#arrow"/></svg></button>
+        <button class="row" id="listen"><svg class="icon"><use href="#mic"/></svg><span class="name">麦克风<small id="micInfo">感应周围的声音，仅在本机分析</small></span><span class="switch" aria-hidden="true"></span></button>
+      </div>
+      <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden>
+      <div class="playback" hidden>
+        <button id="playPause" class="mini" aria-label="暂停"><svg class="icon"><use href="#pause"/></svg></button>
+        <input type="range" id="position" min="0" max="100" value="0" step="any" aria-label="播放进度">
+        <span id="duration">0:00</span>
+      </div>
+      <div class="rows music-island" id="systemControls" hidden>
+        <label class="row"><span class="name"><span id="systemName">系统音乐岛 · 后台播放</span><small id="systemInfo">仅内置和本地音乐，是否上岛取决于系统</small></span><input type="checkbox" id="systemMusic" role="switch"><span class="switch"></span></label>
+        <button class="row" id="trackPermission" hidden><span class="name">开启本地音乐律动<small>需要录音权限，只分析本曲频谱</small></span><svg class="icon"><use href="#arrow"/></svg></button>
+      </div>
+      <p id="soundStatus" role="status" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="settingsSheet" aria-labelledby="settingsTitle">
+    <div class="sheet" id="settingsMain">
+      <div class="handle"></div>
+      <div class="sheet-title"><h2 id="settingsTitle">时钟设置</h2><button class="close" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></div>
+      <h3 id="styleTitle">时钟样式</h3>
+      <div id="styles" role="group" aria-labelledby="styleTitle">
+        <button data-style="glow"><span class="preview" aria-hidden="true"></span>流光</button>
+        <button data-style="black"><span class="preview" aria-hidden="true"></span>黑底白字</button>
+        <button data-style="white"><span class="preview" aria-hidden="true"></span>白底黑字</button>
+      </div>
+      <h3 id="themeTitle">流光配色</h3>
+      <div id="themes" role="group" aria-label="流光配色"></div>
+      <div class="rows countdown-entry">
+        <button id="countdownButton" class="row" aria-controls="countdownPanel">
+          <svg class="icon" aria-hidden="true"><use href="#calendarIcon"/></svg>节日倒计时
+          <span id="countdownSummary">关闭</span><svg class="icon action" aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+        <button id="miEntry" class="row" aria-controls="miPanel" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#islandIcon"/></svg>小米超级岛
+          <span id="miSummary">关闭</span><svg class="icon action" aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+      </div>
+      <div class="rows options">
+        <button class="row" id="outsideIsland" role="switch" aria-checked="false" hidden>
+          <span class="name">应用外悬浮岛<small id="outsideInfo">离开时钟后显示在屏幕顶端，需开启悬浮窗权限</small></span><span class="switch" aria-hidden="true"></span>
+        </button>
+        <label class="row">24 小时制<input type="checkbox" id="hour24" role="switch"><span class="switch"></span></label>
+        <label class="row">显示秒数<input type="checkbox" id="withSeconds" role="switch"><span class="switch"></span></label>
+        <label class="row">显示日期<input type="checkbox" id="withDate" role="switch"><span class="switch"></span></label>
+        <label class="row">显示农历日期<input type="checkbox" id="withLunar" role="switch"><span class="switch"></span></label>
+        <label class="row glow-only">霓虹边框<input type="checkbox" id="neon" role="switch"><span class="switch"></span></label>
+        <label class="row glow-only">流动光波<input type="checkbox" id="waves" role="switch"><span class="switch"></span></label>
+        <label class="row" id="markOption">团队水印<input type="checkbox" id="withMark" role="switch"><span class="switch"></span></label>
+        <label class="row"><span class="name">屏幕常亮<small id="wakeInfo" hidden></small></span><input type="checkbox" id="keepAwake" role="switch"><span class="switch"></span></label>
+      </div>
+      <p class="footnote">再点已选方向恢复自动旋转。轻点时钟收起操作栏，左右滑动切换动效。</p>
+    </div>
+    <div class="sheet sub-panel" id="miPanel" hidden>
+      <div class="sheet-title">
+        <button id="miBack" aria-label="返回时钟设置"><svg class="icon"><use href="#arrow"/></svg></button>
+        <h2 id="miTitle">小米超级岛</h2><button id="miDone">完成</button>
+      </div>
+      <p id="miProtocol" class="footnote"></p>
+      <div class="rows" id="miModes" role="group" aria-label="超级岛模式">
+        <button class="row" data-island="native" aria-pressed="false">
+          <span class="name">原生音乐岛<small>本应用音乐可后台播放，无需悬浮窗</small></span>
+          <svg class="icon choice" aria-hidden="true"><use href="#tick"/></svg>
+        </button>
+        <button class="row" data-island="auto" aria-pressed="false">
+          <span class="name">智能切换<small>播放时优先用系统音乐岛，空闲时悬浮显示时间</small></span>
+          <svg class="icon choice" aria-hidden="true"><use href="#tick"/></svg>
+        </button>
+        <button class="row" data-island="clock" aria-pressed="false">
+          <span class="name">悬浮时钟<small>离开应用后在顶部显示时钟或倒计时，不启用后台播放</small></span>
+          <svg class="icon choice" aria-hidden="true"><use href="#tick"/></svg>
+        </button>
+        <button class="row" data-island="off" aria-pressed="true">
+          <span class="name">关闭<small>不显示悬浮时钟，音乐仅在应用内播放</small></span>
+          <svg class="icon choice" aria-hidden="true"><use href="#tick"/></svg>
+        </button>
+      </div>
+      <p id="miWarning" role="status" hidden></p>
+      <div class="rows" id="miTrial" hidden>
+        <button class="row" id="miTest" aria-label="试播蓝调时刻">
+          <span class="trial-art" aria-hidden="true"><svg viewBox="0 0 44 36"><use href="#mark"/></svg></span>
+          <span class="name">蓝调时刻<small id="miPlayback" aria-live="polite">轻点试播，再返回桌面查看音乐岛</small></span>
+          <span class="trial-action"><svg class="icon action"><use href="#play"/></svg></span>
+        </button>
+      </div>
+      <p id="miHint" class="footnote"></p>
+      <div class="rows" id="miFestival" hidden>
+        <button class="row" id="miFestivalEntry" aria-controls="countdownPanel">
+          <svg class="icon" aria-hidden="true"><use href="#timerIcon"/></svg>
+          <span class="name">节日倒计时<small>最后 24 小时可交给系统时钟，也可测试 1 分钟</small></span>
+          <svg class="icon action" aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sheet sub-panel" id="countdownPanel" hidden>
+      <div class="sheet-title">
+        <button id="countdownBack" aria-label="返回时钟设置"><svg class="icon"><use href="#arrow"/></svg></button>
+        <h2 id="countdownTitle">节日倒计时</h2><button id="countdownDone">完成</button>
+      </div>
+      <div id="countdownQuick" role="group" aria-label="倒计时选项">
+        <button data-event="off">关闭</button><button data-event="auto">最近节日</button><button data-event="custom">自定义</button>
+      </div>
+      <div class="rows" id="customFields" hidden>
+        <label>名称<input type="text" id="eventName" maxlength="12" placeholder="例如：生日" autocomplete="off"></label>
+        <label>公历日期<input type="date" id="eventDate" max="9999-12-31"></label>
+      </div>
+      <p id="eventHint" role="status"></p>
+      <section id="festivalTimer" class="rows" aria-labelledby="timerTitle" hidden>
+        <div class="timer-head">
+          <strong id="timerTitle"><svg class="icon" aria-hidden="true"><use href="#timerIcon"/></svg>系统计时器</strong>
+          <span id="timerHint"></span>
+        </div>
+        <div class="timer-actions">
+          <button id="timerSend" aria-describedby="timerHint timerNote" disabled>交给系统时钟</button>
+          <button id="timerTest" aria-describedby="timerNote">测试 1 分钟</button>
+        </div>
+        <p id="timerNote">到点可能响铃，请在时钟应用中确认或取消。</p>
+        <p id="timerResult" role="status" hidden></p>
+      </section>
+      <h3 id="presetTitle">指定节日</h3>
+      <div id="holidayGrid" role="group" aria-labelledby="presetTitle"></div>
+    </div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <noscript>请在浏览器中开启 JavaScript 以显示时钟。</noscript>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Downloadable release bundles are published separately from their contents.
+/release-bundles/
+
+# Machine-local data and signing material
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+local.properties
+key.properties
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
