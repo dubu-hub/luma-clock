@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-CN" data-edition="pure">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="流光时钟 · 纯净版">
+  <title>LUMA · 流光时钟 · 纯净版</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiLz48cGF0aCBkPSJNMTIgMzVsNS0xMG0yIDE2TDMwIDE5bS0yIDI2IDExLTIybTIgMTcgOC0xNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg0K" type="image/svg+xml">
+  
+  
+  <style>:root {
+  --a: #39f4ff; --b: #3688ff; --c: #8955ff; --d: #ec66ff;
+  --bg: #040610; --paper: #f6f8ff;
+  --h: 100vh;
+  --edge: clamp(7px, 1.55vmin, 20px);
+  --safe-top: max(env(safe-area-inset-top,0px),var(--native-top,0px));
+  --safe-right: max(env(safe-area-inset-right,0px),var(--native-right,0px));
+  --safe-bottom: max(env(safe-area-inset-bottom,0px),var(--native-bottom,0px));
+  --safe-left: max(env(safe-area-inset-left,0px),var(--native-left,0px));
+  --curve: clamp(27px,max(4.8vmin,calc(var(--native-corner,0px) - var(--edge))),66px);
+  --side: clamp(22px,4.4vw,100px);
+  --control: clamp(44px,5.7vmin,62px);
+  --top: max(12px,calc(max(4.8vh,var(--edge) + 15px) - var(--safe-top)));
+  --bottom: max(14px,calc(max(5.7vh,var(--edge) + 16px) - var(--safe-bottom)));
+  --ease: cubic-bezier(.22,.8,.23,1);
+  --spring: cubic-bezier(.22,1.28,.44,1);
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  background: var(--bg); color: var(--paper);
+}
+@supports (height: 100dvh) { :root { --h: 100dvh } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+[hidden] { display: none !important }
+body { margin: 0; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none }
+button, input { font: inherit; color: inherit; -webkit-appearance: none; appearance: none; border: 0; background: none; margin: 0; padding: 0; cursor: pointer }
+button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; touch-action: manipulation; transition: transform .26s var(--spring), background-color .2s, color .2s, opacity .2s }
+button:active:not(:disabled) { transform: scale(.92); transition: transform .1s ease }
+button:disabled { opacity: .52; cursor: default }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 3px }
+.symbols { position: absolute; width: 0; height: 0; pointer-events: none }
+.icon { display: block; width: 23px; height: 23px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75 }
+#stage { position: fixed; inset: 0; width: 100%; height: var(--h); isolation: isolate; overflow: hidden; touch-action: pinch-zoom; background: var(--bg) }
+.atmosphere, .visual, .clock, .neon { position: absolute; pointer-events: none }
+.atmosphere {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 36% at 21% 62%, color-mix(in srgb,var(--a) 6%,transparent), transparent),
+    radial-gradient(ellipse 55% 40% at 75% 62%, color-mix(in srgb,var(--c) 11%,transparent), transparent),
+    radial-gradient(ellipse 56% 30% at 46% 55%, color-mix(in srgb,var(--b) 7%,transparent), transparent),
+    radial-gradient(ellipse 100% 80% at 50% 60%,#070a17, #020309);
+}
+/* A softly lit rim with moving, tapered highlights on its actual rounded path. */
+.neon {
+  --rim: linear-gradient(119deg, var(--a) 0%, var(--b) 28%, var(--c) 64%, var(--d) 100%);
+  inset: var(--edge); border-radius: var(--curve); z-index: 1;
+}
+.filament, .aura::before { position: absolute; inset: 0; border-radius: inherit; background: var(--rim); padding: 2px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude }
+.filament { opacity: .88 }
+.aura { position: absolute; inset: 0; border-radius: inherit }
+.aura::before { content: ''; inset: -1px; padding: 5px }
+.soft { filter: blur(22px); opacity: .7 }
+.soft::before { padding: 11px; opacity: .66 }
+.bright { filter: blur(5px); opacity: .59 }
+#trails { display: block; position: absolute; inset: 0; overflow: visible }
+.glass {
+  background: linear-gradient(144deg, rgba(245,250,255,.091),rgba(180,197,255,.036)), rgba(10,13,25,.64);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 6px 26px #0002;
+  border: 1px solid rgba(210,223,255,.15);
+  border-radius: 99px;
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+.chrome { position: absolute; z-index: 2; transition: opacity .38s, transform .48s var(--ease) }
+.top { top: var(--top); left: var(--side); right: var(--side); display: flex; justify-content: space-between; align-items: center; pointer-events: none }
+.brand { display: inline-flex; align-items: center; gap: .48em; font-size: clamp(18px,2.85vmin,32px); font-weight: 650; letter-spacing: .155em; line-height: 1; color: #f5f8ff }
+.brand svg { width: 1.63em; height: 1.4em; filter: drop-shadow(0 0 9px color-mix(in srgb,var(--b) 30%,transparent)) }
+.brand span { transform: scaleX(1.04); transform-origin: left }
+nav { display: flex; align-items: center; gap: clamp(10px,1.45vmin,20px); pointer-events: auto }
+nav button { height: var(--control) }
+nav .icon { width: 48%; height: 48% }
+.directions { height: var(--control); display: flex; align-items: center; padding: 3px; position: relative }
+.directions button { position: relative; border-radius: 40px; height: 100%; padding: 0 .87em; color: #c6cee1; gap: .42em; font-size: clamp(14px,1.86vmin,20px); font-weight: 500; white-space: nowrap }
+.directions button { position: relative }
+.directions button::after { content: ''; position: absolute; inset: -5px 0 }
+.directions button .icon { width: 1.28em; height: 1.28em }
+.directions button[aria-pressed=true] { color: var(--a); background: color-mix(in srgb,var(--a) 13%,transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--a) 29%,transparent) }
+#stage:not(.immersive) ~ #toast.show { bottom: calc(var(--bottom) + clamp(64px,9vmin,86px)) }
+.circle { width: var(--control) }
+.audio-btn { gap: .68em; padding: 0 1.26em; font-size: clamp(14px,1.86vmin,20px); font-weight: 500; letter-spacing: .04em }
+.levels { display: inline-flex; align-items: center; justify-content: center; height: 1.38em; gap: .14em }
+.levels i { display: block; width: .15em; min-width: 2px; border-radius: 2px; background: var(--a); height: 38% }
+.levels i:nth-child(2) { height: 78%; background: color-mix(in srgb,var(--a),var(--b) 35%) }
+.levels i:nth-child(3) { height: 100%; background: color-mix(in srgb,var(--b),white 28%) }
+.levels i:nth-child(4) { height: 65%; background: color-mix(in srgb,var(--c),white 25%) }
+.levels i:last-child { height: 45%; background: var(--d) }
+.audio-btn.on { border-color: color-mix(in srgb,var(--a) 48%,transparent); box-shadow: 0 0 19px color-mix(in srgb,var(--b) 18%,transparent) }
+/* Fit the actual safe rectangle even when a tablet is running in a narrow window. */
+#surface { position: absolute; inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); --mark-bottom: max(6px,calc(var(--edge) + 10px - var(--safe-bottom))) }
+.clock { left: 50%; transform: translate(-50%,-50%); z-index: 1; width: max-content }
+#calendar { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .8em; color: #d3d9ec; line-height: 1.4; letter-spacing: .075em; font-weight: 450; white-space: nowrap; font-variant-numeric: tabular-nums }
+#calendar i { width: .21em; height: .21em; border-radius: 50%; background: color-mix(in srgb, var(--b) 47%, white); box-shadow: 0 0 9px var(--b) }
+#period { font-weight: 600; letter-spacing: .12em }
+#time, .pair, .colon { display: flex; align-items: center; justify-content: center }
+#time { line-height: 1 }
+.digit { width: .666667em; height: 1em; position: relative; overflow: hidden }
+.glyph, .slice { display: block; position: absolute; inset: 0; width: 100%; height: 100% }
+.slice { overflow: hidden; height: 50%; transform-origin: bottom; backface-visibility: hidden }
+.slice.lower { top: 50%; transform-origin: top }
+.slice .glyph { height: 200% }
+.slice.lower .glyph { top: -100% }
+.colon { width: .3em; height: 1em; flex-direction: column; gap: .225em }
+.colon::before, .colon::after { content: ''; width: .132em; height: .132em; border-radius: 100%; background: #e2edff }
+.colon::after { background: #c0d9ff }
+.no-sec .sec, .no-neon .neon, .no-date #calendar > :not(#period), .no-waves .visual, .no-mark .watermark { display: none }
+.visual { width: 100vw; left: 50%; transform: translate(-50%,-50%) }
+#wave { display: block; width: 100%; height: 100% }
+.stacked #time { flex-direction: column; gap: .026em }
+.stacked .colon { display: none }
+.stacked .seconds { font-size: .252em; margin-top: .36em; position: relative }
+.stacked .seconds::before, .stacked .seconds::after { content: ''; width: 1.36em; height: 1px; background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 63%,transparent)); position: absolute; top: 50%; right: calc(100% + .4em) }
+.stacked .seconds::after { left: calc(100% + .4em); transform: scaleX(-1); background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--d) 68%,transparent)) }
+.watermark {
+  position: absolute; right: max(var(--side),calc(var(--curve)*.7 + var(--edge)));
+  bottom: var(--mark-bottom); font-size: clamp(10px,1.55vmin,14px);
+  letter-spacing: .13em; line-height: 1.25; color: rgba(208,218,255,.54); white-space: nowrap; pointer-events: none;
+}
+.dock { width: min(calc(100% - var(--side)*2),clamp(405px,53vmin,568px)); left: 50%; bottom: var(--bottom); transform: translateX(-50%) }
+.mark-below .dock { bottom: max(var(--bottom),calc(var(--mark-bottom) + 21px)) }
+#modes { --pad: 6px; --mode: 0; position: relative; display: flex; padding: var(--pad); background-color: rgba(18,22,37,.65); box-shadow: inset 0 1px 0 #ffffff09, 0 10px 30px #0004 }
+#modes button { color: #b4bace; font-size: clamp(15px,1.96vmin,21px); letter-spacing: .055em; font-weight: 500; flex: 1; min-width: 0; height: 2.85em; gap: .56em; z-index: 1; border-radius: 50px; white-space: nowrap }
+#modes .icon { width: 1.26em; height: 1.26em; stroke-width: 1.9 }
+#modes button[aria-pressed="true"] { color: color-mix(in srgb, var(--a) 66%,white) }
+#selection { position: absolute; inset: var(--pad) auto var(--pad) var(--pad); width: calc((100% - var(--pad)*2)/4); transform: translateX(calc(100% * var(--mode))); border-radius: inherit; background: linear-gradient(115deg,color-mix(in srgb,var(--a) 19%,transparent),color-mix(in srgb,var(--b) 19%,transparent)); border: 1px solid color-mix(in srgb,var(--a) 27%,transparent); box-shadow: inset 0 1px 4px #efffff10, 0 2px 10px #0002; transition: transform .48s var(--spring) }
+.immersive .chrome { opacity: 0; visibility: hidden; transition: opacity .3s, transform .38s var(--ease), visibility 0s .38s }
+.immersive .top { transform: translateY(-18px) }
+.immersive .dock { transform: translate(-50%,18px) }
+@media (hover: hover) {
+  nav button:hover, .close:hover, .mini:hover { background-color: #ffffff1a }
+  #modes button:hover { color: white }
+  button.row:hover, label.row:hover { background-color: #ffffff09 }
+}
+@media (max-width: 600px), (max-height: 540px) {
+  .filament { padding: 1.6px }
+  .soft { filter: blur(16px) }
+}
+.compact .directions button { font-size: 14px; padding: 0 .72em; gap: .36em }
+.compact .audio-btn span+span { display: none }
+.compact nav .audio-btn { width: var(--control); padding: 0 }
+.compact nav { gap: clamp(5px,1.9vw,10px) }
+.compact .levels { height: 1.25em; gap: 2px }
+.compact .levels i { width: 2px }
+.narrow { --side: 5.8%; --control: clamp(40px,10.6vw,48px) }
+.narrow .brand { font-size: 4.55vw }
+.narrow .brand span { display: none }
+.narrow .brand svg { width: 1.88em; height: 1.6em }
+.narrow .directions button { padding: 0 2vw; font-size: clamp(12px,3.4vw,15px) }
+.narrow #modes { --pad: 5px }
+.narrow #modes button { height: 44px; font-size: clamp(12px,3.6vw,17px); gap: .36em; letter-spacing: .02em }
+.small { --side: 5%; --control: 39px }
+.small .directions button { padding: 0 .55em; font-size: 12px; gap: .25em }
+.small .directions .icon { width: 1.1em; height: 1.1em }
+.tiny .brand, .micro .directions .icon { display: none }
+.tiny .top { justify-content: center }
+.micro { --control: 36px; --side: 4% }
+.micro nav { gap: 4px }
+.micro #modes button { gap: .24em; font-size: 11.5px }
+.short { --control: clamp(36px,10.6vh,44px); --top: max(12px,calc(5.4vh - var(--safe-top))); --bottom: max(12px,calc(5.75vh - var(--safe-bottom))) }
+.short .brand { font-size: clamp(15px,4.6vh,21px) }
+.short .audio-btn { font-size: 13px; padding: 0 1em }
+.short .dock { max-width: 370px }
+.short #modes { --pad: 4px }
+.short #modes button { font-size: clamp(12px,3.5vh,16px); height: clamp(34px,9.2vh,40px) }
+.low { --control: 34px; --top: 9px; --bottom: 10px }
+.low #modes button { height: 30px }
+/* Compact, reachable sheets on phones; centered panels on larger screens. */
+dialog { padding: 0; color: inherit; border: 1px solid #dbe4ff26; background: linear-gradient(145deg,#1b1f30f7,#0e1120fa); border-radius: 32px; width: min(420px, 92vw); inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 18px); max-height: min(90vh,calc(var(--h) - var(--safe-top) - var(--safe-bottom) - 24px)); overflow: auto; overscroll-behavior: contain; box-shadow: inset 0 1px 0 #ffffff0a,0 28px 120px #000b; scrollbar-width: thin; scrollbar-color: #ffffff44 transparent }
+dialog[open] { animation: reveal .36s var(--ease) }
+dialog::backdrop { background: #01030c8c; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: appear .26s }
+@keyframes appear { from { opacity: 0 } }
+@keyframes reveal { from { transform: translateY(25px) scale(.97); opacity: 0 } }
+.sheet { padding: 24px }
+.sheet-title, .row, .playback, #themes { display: flex; align-items: center; justify-content: space-between }
+h2,h3,p { margin: 0 }
+h2 { font-size: 22px; font-weight: 610; letter-spacing: .025em }
+h3 { font-size: 14px; font-weight: 500; color: #ccd0e1; margin: 18px 0 12px }
+.close, .mini { width: 34px; height: 34px; background: #e5e8ff14; border-radius: 50% }
+.close .icon { width: 20px; height: 20px }
+.lead, .footnote, #soundStatus { color: #afb6cd; font-size: 13px; line-height: 1.6; margin: 12px 0 17px }
+.footnote, #soundStatus { margin: 16px 0 0 }
+#soundStatus { color: #ffcfb7 }
+#themes { margin-bottom: 21px }
+#themes button { font-size: 12.5px; color: #b5bcd2; width: 18%; flex-direction: column; gap: 7px; border-radius: 15px }
+#themes i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; margin: 3px }
+#themes [aria-pressed="true"] { color: white }
+#themes [aria-pressed="true"] i { outline: 1.5px solid white; outline-offset: 3px }
+#themes [aria-pressed="false"] svg { display: none }
+.rows { border-radius: 20px; background: #b0c3ff0c; box-shadow: inset 0 0 0 1px #ffffff0b; overflow: hidden }
+.row { position: relative; width: 100%; font-size: 15px; min-height: 52px; cursor: pointer; padding: 13px 16px; text-align: left; gap: 12px; border-radius: 0 }
+.row:focus-visible, .row:has(input:focus-visible) { outline: 2px solid var(--a); outline-offset: -3px; border-radius: 16px }
+.row + .row::before { content: ''; position: absolute; inset: 0 15px auto; height: 1px; background: #b2b8da18 }
+.row>.icon:first-child { color: color-mix(in srgb, var(--b) 45%, white); stroke-width: 1.65 }
+.action, .mini .icon { width: 18px; height: 18px }
+.row.on { background-color: color-mix(in srgb, var(--a) 7%, transparent) }
+.row.on .icon, .row.on .name { color: color-mix(in srgb, var(--a) 63%,white) }
+.name { flex: 1; min-width: 0 }
+.name small { display: block; margin-top: 4px; color: #a9b1c8; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.row input { position: absolute; opacity: 0; right: 21px; width: 34px; height: 24px }
+.switch { position: relative; border-radius: 50px; width: 44px; height: 26px; background: #ffffff2b; transition: background-color .25s; flex-shrink: 0 }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: transform .3s var(--spring); box-shadow: 0 2px 4px #0003 }
+input:checked + .switch, .on .switch { background: color-mix(in srgb,var(--a) 43%,var(--b)) }
+input:checked + .switch::after, .on .switch::after { transform: translateX(18px) }
+input:disabled + .switch { opacity: .4 }
+.playback { margin-top: 16px; gap: 12px; font-size: 12px; color: #c0c7db; font-variant-numeric: tabular-nums }
+#position { flex: 1; min-width: 0; height: 4px; border-radius: 4px; background: linear-gradient(to right,var(--a) var(--progress,0%),#ffffff25 var(--progress,0%)); padding: 12px 0; background-clip: content-box; box-sizing: content-box }
+#position::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; background: white; border-radius: 50% }
+#toast { position: fixed; z-index: 5; bottom: 9%; left: 50%; width: max-content; max-width: 82vw; text-align: center; background: #191c2df0; border-radius: 20px; color: #fff; font-size: 14px; line-height: 1.6; padding: 10px 18px; border: 1px solid #ffffff23; opacity: 0; transform: translate(-50%,15px); pointer-events: none; transition: transform .3s var(--ease),opacity .3s }
+#toast.show { opacity: 1; transform: translateX(-50%) }
+@media (max-width: 600px) and (orientation: portrait) {
+  dialog { inset: var(--safe-top) var(--safe-right) 0 var(--safe-left); margin: auto auto 0; width: 100%; max-width: calc(100vw - var(--safe-left) - var(--safe-right)); max-height: calc(var(--h) - var(--safe-top) - 16px); border-radius: 30px 30px 0 0; border-bottom: none }
+  .sheet { padding: 12px 20px max(26px,calc(var(--safe-bottom) + 14px)) }
+  .handle { width: 38px; height: 4px; background: #ffffff4f; border-radius: 4px; margin: 0 auto 16px; touch-action: none }
+  .row { font-size: 15px; padding: 12px 13px }
+  .footnote { font-size: 12px }
+  @keyframes reveal { from { transform: translateY(100%) } }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  dialog { max-height: calc(var(--h) - var(--safe-top) - var(--safe-bottom) - 22px); width: min(520px,80vw); border-radius: 24px }
+  .sheet { padding: 16px 22px }
+  .options { display: grid; grid-template-columns: 1fr 1fr }
+  .options label { padding: 9px 14px; min-height: 44px }
+  .options label:nth-child(2)::before { display: none }
+  .options .name small { white-space: normal }
+  .footnote, .lead, h3 { margin: 8px 0 }
+  #themes { margin-bottom: 12px }
+  #themes i { width: 27px; height: 27px }
+  .row { padding: 9px 13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, dialog::backdrop { animation: none !important; transition: none !important }
+}
+
+/* This sheet is bundled only with the monochrome edition. */
+:root {
+  --bg: #000; --paper: #fff; --quiet: #b5b5b5; --line: #333; --panel: #111;
+  --raised: #1b1b1b; --off: #484848; --a: var(--paper); --b: var(--paper);
+  --c: var(--paper); --d: var(--paper); color-scheme: dark;
+}
+:root.light {
+  --bg: #fff; --paper: #000; --quiet: #555; --line: #ddd; --panel: #f7f7f7;
+  --raised: #eee; --off: #bbb; color-scheme: light;
+}
+.brand, #calendar, #themes [aria-pressed=true], #modes button:hover { color: var(--paper) }
+.brand svg { filter: none }
+#calendar i, .colon::before, .colon::after { background: currentColor; box-shadow: none }
+.stacked .seconds::before, .stacked .seconds::after { content: none }
+.watermark { color: var(--paper); opacity: .46 }
+.glass, #modes, dialog, #toast {
+  color: var(--paper); background: var(--panel); border: 1px solid var(--line);
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.directions button, #modes button, #themes button, h3, .footnote, .name small { color: var(--quiet) }
+#selection, .directions button[aria-pressed=true], input:checked + .switch {
+  color: var(--bg); background: var(--paper); box-shadow: none; border: 0;
+}
+#modes button[aria-pressed=true] { color: var(--bg) }
+#themes { gap: 12px }
+#themes button { width: 50%; font-size: 13px; letter-spacing: .02em }
+#themes i {
+  width: calc(100% - 10px); height: 64px; border-radius: 14px; border: 1px solid var(--line);
+  font: 500 26px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: -.025em;
+}
+#themes [aria-pressed=true] i { outline-color: var(--paper) }
+dialog::backdrop { background: #0005 }
+.rows, .close { background: var(--raised); box-shadow: none }
+.row + .row::before, .handle { background: var(--line) }
+.switch { background: var(--off) }
+.switch::after { background: #fff }
+input:checked + .switch::after { background: var(--bg) }
+@media (max-height: 450px) { #themes i { height: 42px; font-size: 21px } }
+</style>
+  
+
+  
+  
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="prism" x2="1" y2="0.35">
+        <stop stop-color="var(--a)"/><stop offset=".5" stop-color="var(--b)"/><stop offset="1" stop-color="var(--d)"/>
+      </linearGradient>
+      <symbol id="mark" viewBox="0 0 44 36">
+        <path d="M3 21 8 11M10 27 21 5M20 31 31 9M32 25 40 9" fill="none" stroke="url(#prism)" stroke-linecap="round" stroke-width="5.6"/>
+      </symbol>
+      <symbol id="settings" viewBox="0 0 24 24">
+        <path d="M9.7 3.3c.5-1.8 4.1-1.8 4.6 0l.1.4a2.4 2.4 0 0 0 3.1 1.4l.4-.1c1.9-.7 3.8 2.6 2.4 4l-.3.3a2.4 2.4 0 0 0 0 3.4l.6.6c1.6 1.5-.4 5-2.5 4.4l-.5-.2a2.4 2.4 0 0 0-3.1 1.6l-.2.8c-.6 2.4-4 2.4-4.6 0l-.2-.8a2.4 2.4 0 0 0-3.1-1.6l-.5.2c-2.1.6-4.1-2.9-2.5-4.4l.6-.6a2.4 2.4 0 0 0 0-3.4L3.7 9C2.3 7.6 4.2 4.3 6.1 5l.4.1a2.4 2.4 0 0 0 3.1-1.4z" transform="translate(0 .2)"/>
+        <circle cx="12" cy="11.8" r="3.25"/>
+      </symbol>
+      <symbol id="widePhone" viewBox="0 0 24 24"><rect x="2" y="5.5" width="20" height="13" rx="3"/><path d="M18.4 10v4"/></symbol>
+      <symbol id="tallPhone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 18.4h4"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M8.5 3.5h-3a2 2 0 0 0-2 2v3m12-5h3a2 2 0 0 1 2 2v3m0 7v3a2 2 0 0 1-2 2h-3m-12-5v3a2 2 0 0 0 2 2h3"/></symbol>
+      <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9h4a2 2 0 0 0 2-2V3m6 0v4a2 2 0 0 0 2 2h4M3 15h4a2 2 0 0 1 2 2v4m6 0v-4a2 2 0 0 1 2-2h4"/></symbol>
+      <symbol id="roll" viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></symbol>
+      <symbol id="flip" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="16" rx="3.4"/><path d="M3 12h18M7 10.5v3m10-3v3"/></symbol>
+      <symbol id="fade" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6.8"/><circle cx="15" cy="12" r="6.8" fill="currentColor" fill-opacity=".38" stroke-opacity=".65"/></symbol>
+      <symbol id="spring" viewBox="0 0 24 24"><path d="M2 13c4 0 4-8.5 7-8.5s3 15 6 15 2-9 7-9"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.2" d="M6.3 4.7v14.6c0 1 .9 1.7 2 1L20 13c.8-.5.8-1.5 0-2L8.3 3.7c-1.1-.7-2 0-2 1Z"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 5.5v13m8-13v13"/></symbol>
+      <symbol id="note" viewBox="0 0 24 24"><path d="M9 17.2V6a1.5 1.5 0 0 1 1.2-1.5l9-1.9c.7-.2 1.2.3 1.2 1.1v11.5M9 9.2l11.4-2.5"/><ellipse cx="5.9" cy="17.8" rx="3.1" ry="2.6"/><ellipse cx="17.3" cy="15.6" rx="3.1" ry="2.6"/></symbol>
+      <symbol id="folder" viewBox="0 0 24 24"><path d="M2.5 7v11a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H12L9.5 4.5h-5a2 2 0 0 0-2 2zM3 10h18"/></symbol>
+      <symbol id="mic" viewBox="0 0 24 24"><rect x="8.6" y="2" width="6.8" height="13" rx="3.4"/><path d="M5.2 11.7a6.8 6.8 0 0 0 13.6 0M12 18.5V22M9 22h6"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path stroke-width="2.5" d="m5 12 5 5L20 7"/></symbol>
+    </defs>
+  </svg>
+  <main id="stage">
+
+    <div id="surface">
+      <header class="top chrome">
+        <div class="brand" aria-label="LUMA 流光时钟 · 纯净版"><svg aria-hidden="true"><use href="#mark"/></svg><span>LUMA</span></div>
+        <nav aria-label="时钟操作">
+          <div class="glass directions" role="group" aria-label="屏幕方向，再点已选方向恢复自动">
+            <button data-direction="landscape" aria-pressed="false" title="横屏"><svg class="icon" aria-hidden="true"><use href="#widePhone"/></svg>横屏</button>
+            <button data-direction="portrait" aria-pressed="false" title="竖屏"><svg class="icon" aria-hidden="true"><use href="#tallPhone"/></svg>竖屏</button>
+          </div>
+  
+          <button id="invertButton" hidden class="glass circle" aria-label="切换黑白配色" title="切换黑白配色"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+          <button id="settingsButton" class="glass circle" aria-label="时钟设置" title="时钟设置" aria-haspopup="dialog"><svg class="icon"><use href="#settings"/></svg></button>
+          <button id="fullButton" class="glass circle" aria-label="进入全屏" title="进入全屏"><svg class="icon"><use href="#expand"/></svg></button>
+        </nav>
+      </header>
+      <section class="clock" aria-label="当前时间">
+        <div id="calendar"><span id="period" hidden></span><span id="date"></span><i></i><span id="weekday"></span></div>
+        <time id="time" role="timer" aria-live="off">
+          <span class="pair hours" aria-hidden="true"></span>
+          <span class="colon" aria-hidden="true"></span>
+          <span class="pair minutes" aria-hidden="true"></span>
+          <span class="colon sec" aria-hidden="true"></span>
+          <span class="pair seconds sec" aria-hidden="true"></span>
+        </time>
+      </section>
+  
+      <div class="dock chrome">
+        <div id="modes" class="glass" role="group" aria-label="数字切换动效">
+          <div id="selection" aria-hidden="true"></div>
+          <button data-mode="roll" aria-label="垂直滚动" aria-pressed="true"><svg class="icon"><use href="#roll"/></svg><span>垂直</span></button>
+          <button data-mode="flip" aria-label="翻页滚动" aria-pressed="false"><svg class="icon"><use href="#flip"/></svg><span>翻页</span></button>
+          <button data-mode="fade" aria-label="渐变滚动" aria-pressed="false"><svg class="icon"><use href="#fade"/></svg><span>渐变</span></button>
+          <button data-mode="spring" aria-label="弹性滚动" aria-pressed="false"><svg class="icon"><use href="#spring"/></svg><span>弹性</span></button>
+        </div>
+      </div>
+      <span class="watermark">学家多酒团队</span>
+    </div>
+  </main>
+
+  <dialog id="settingsSheet" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="sheet-title"><h2 id="settingsTitle">时钟设置</h2><button class="close" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></div>
+      <h3 id="themeTitle">流光配色</h3>
+      <div id="themes" role="group" aria-label="流光配色"></div>
+      <div class="rows options">
+        <label class="row">24 小时制<input type="checkbox" id="hour24" role="switch"><span class="switch"></span></label>
+        <label class="row">显示秒数<input type="checkbox" id="withSeconds" role="switch"><span class="switch"></span></label>
+        <label class="row">显示日期<input type="checkbox" id="withDate" role="switch"><span class="switch"></span></label>
+
+        <label class="row" id="markOption" hidden>团队水印<input type="checkbox" id="withMark" role="switch"><span class="switch"></span></label>
+        <label class="row"><span class="name">屏幕常亮<small id="wakeInfo" hidden></small></span><input type="checkbox" id="keepAwake" role="switch"><span class="switch"></span></label>
+      </div>
+      <p class="footnote">再点已选方向恢复自动旋转。轻点时钟收起操作栏，左右滑动切换动效。</p>
+    </div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <noscript>请在浏览器中开启 JavaScript 以显示时钟。</noscript>
+<script>
+// Original tabular figures. Each has an 80 × 120 cell, including overshoot.
+const figures = [
+  'M40 5C63 5 75 22 75 52V68C75 98 63 115 40 115S5 98 5 68V52C5 22 17 5 40 5ZM40 18.5C26 18.5 20 30.5 20 52V68C20 89.5 26 101.5 40 101.5S60 89.5 60 68V52C60 30.5 54 18.5 40 18.5Z',
+  'M16 27Q16 24.4 18 23L37 8Q39 6.5 42 6.5H50Q54 6.5 54 10.5V109.5Q54 113.5 50 113.5H43Q39 113.5 39 109.5V25L21.4 38.3Q16 42 16 36Z',
+  'M6.2 33.5C7.6 17.3 21.3 5 40.6 5C60 5 73.4 16.6 73.4 34C73.4 47.4 66.7 57 53.7 70.1L24 99.7H71Q75 99.7 75 103.7V109.5Q75 113.5 71 113.5H9Q5 113.5 5 109.5V104Q5 100.6 7.7 97.8L44.8 60.1C54.5 50.1 58.2 43 58.2 35C58.2 25.1 51.2 18.3 40.1 18.3C29.4 18.3 22.4 24.5 21 34.3Q20.4 38 16.8 38H10Q5.8 38 6.2 33.5Z',
+  'M6.8 31.2C9.6 14 23.9 5 40.6 5C60.4 5 73 16.5 73 33C73 45.1 65.6 54.1 54.6 57.1V57.6C68.1 60 76 69.6 76 83.7C76 102.2 61 115 40.1 115C20.5 115 6.6 104.6 4.1 88.2Q3.4 83.9 7.8 83.9H14.6Q18.1 83.9 19 87.5C21.6 96.5 29.5 101.6 40.3 101.6C52.9 101.6 60.5 94.2 60.5 83.2C60.5 71.3 52.6 65 38.7 65H31.5Q28 65 28 61.5V55.3Q28 51.8 31.5 51.8H38.4C50.7 51.8 58 44.7 58 34.5C58 25 51.3 18.2 40.3 18.2C30.1 18.2 23.2 24 21.4 32.3Q20.6 35.4 17 35.4H10.4Q6.2 35.4 6.8 31.2Z',
+  'M3 82.9V76.3Q3 73.5 5 70.3L44.6 10.1Q47 6.5 51 6.5H60Q64 6.5 64 10.5V73.7H73.6Q77 73.7 77 77.2V83.4Q77 87 73.6 87H64V109.5Q64 113.5 60 113.5H53.5Q49.5 113.5 49.5 109.5V87H7Q3 87 3 82.9ZM18.4 73.7H49.5V26.1H49Z',
+  'M9 58.5L12.3 10.6Q12.6 6.5 16.5 6.5H66.5Q70.5 6.5 70.5 10.5V16Q70.5 20 66.5 20H25.1L22.8 49.3C27.4 44.1 35.1 41 43.6 41C62.4 41 76 55.1 76 76.9C76 100 60.7 115 39.6 115C21.6 115 7.6 104.6 5 88.1Q4.3 84 8.5 84H15.6Q19.2 84 20 87.5C22.4 96.1 29.8 101.4 39.7 101.4C52.3 101.4 60.8 92 60.8 77.5C60.8 63.4 52.2 54.1 39.9 54.1C32.1 54.1 26.4 57.2 22.8 61.4Q21.2 63.2 18.2 63.2H13Q8.7 63.2 9 58.5Z',
+  'M73 30.3Q74 34.6 69.4 34.6H62.6Q58.9 34.6 57.9 31C55.3 22.7 49.5 18.4 40.9 18.4C26.7 18.4 19.2 32.5 19.1 57H19.7C24.4 48.7 33.1 43.5 43.6 43.5C62.3 43.5 75.8 58 75.8 78.3C75.8 99.8 61 115 40.3 115C16.8 115 4.3 96.8 4.3 62.4C4.3 25 17.1 5 41.2 5C57.5 5 69.7 14.1 73 30.3ZM40.5 56.5C28.6 56.5 20.4 65.7 20.4 78.8C20.4 92.1 28.7 101.7 40.5 101.7C52.3 101.7 60.7 92.1 60.7 78.8C60.7 65.4 52.3 56.5 40.5 56.5Z',
+  'M5 10.5Q5 6.5 9 6.5H71Q75 6.5 75 10.5V16.5Q75 19 73.8 21.8L33.3 109.8Q31.6 113.5 28.2 113.5H19.4Q14.9 113.5 17 109L58.5 20.5H9Q5 20.5 5 16.5Z',
+  'M40 5C59.3 5 73 16.4 73 33.3C73 44.1 66.6 53.4 56.3 57.2V57.6C69 61.5 76.1 71.1 76.1 84C76.1 102.8 61.7 115 40 115S3.9 102.8 3.9 84C3.9 71.1 11 61.5 23.7 57.6V57.2C13.4 53.4 7 44.1 7 33.3C7 16.4 20.7 5 40 5ZM40 17.7C29.2 17.7 21.9 24.7 21.9 34.5C21.9 44.7 29.2 51.5 40 51.5S58.1 44.7 58.1 34.5C58.1 24.7 50.8 17.7 40 17.7ZM40 64.1C27.4 64.1 19 71.6 19 83C19 94.8 27.2 102 40 102S61 94.8 61 83C61 71.6 52.6 64.1 40 64.1Z',
+  'M7 89.7Q6 85.4 10.6 85.4H17.4Q21.1 85.4 22.1 89C24.7 97.3 30.5 101.6 39.1 101.6C53.3 101.6 60.8 87.5 60.9 63H60.3C55.6 71.3 46.9 76.5 36.4 76.5C17.7 76.5 4.2 62 4.2 41.7C4.2 20.2 19 5 39.7 5C63.2 5 75.7 23.2 75.7 57.6C75.7 95 62.9 115 38.8 115C22.5 115 10.3 105.9 7 89.7ZM39.5 63.5C51.4 63.5 59.6 54.3 59.6 41.2C59.6 27.9 51.3 18.3 39.5 18.3C27.7 18.3 19.3 27.9 19.3 41.2C19.3 54.6 27.7 63.5 39.5 63.5Z'
+];
+
+function createClock(monochrome = false) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const defs = document.querySelector('.symbols defs');
+  const slots = [];
+  for (const [i, pair] of document.querySelectorAll('.pair').entries()) {
+    const ink = ['a','b','c'][i];
+    if (!monochrome) defs.insertAdjacentHTML('beforeend', `<linearGradient id="ink-${i}" x1="0" x2="0.16" y1="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".36" stop-color="#f3f8ff"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--${ink}) 27%, #ebf5ff)"/>
+    </linearGradient>`);
+    for (let j = 0; j < 2; j++) {
+      const slot = document.createElement('span');
+      slot.className = 'digit';
+      slots.push(slot);
+      pair.append(slot);
+    }
+  }
+  function glyph(value, group) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 80 120');
+    svg.setAttribute('class','glyph');
+    svg.setAttribute('fill',monochrome ? 'currentColor' : `url(#ink-${group})`);
+    svg.innerHTML = `<path fill-rule="evenodd" d="${figures[value]}"/>`;
+    return svg;
+  }
+
+  // These glyphs have transparent counters. Wipe the new top in behind the fold,
+  // then retire BOTH old halves at the hinge, before unfolding the new bottom.
+  function flip(slot, old, next, delay, play) {
+    function half(node, lower) {
+      const piece = document.createElement('span');
+      piece.className = lower ? 'slice lower' : 'slice';
+      piece.append(node.cloneNode(true));
+      return piece;
+    }
+    const oldTop = half(old,false), oldBottom = half(old,true);
+    const newTop = half(next,false), newBottom = half(next,true);
+    slot.replaceChildren(newTop,oldTop,oldBottom,newBottom);
+    const fold = { duration: 140, delay, easing:'cubic-bezier(.44,0,.82,.48)', fill:'both' };
+    play(newTop,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],fold);
+    play(oldTop,[{transform:'scale(1)',opacity:1},{opacity:.65,offset:.8},{transform:'scale(1.055,0)',opacity:0}],fold);
+    const hinge = play(oldBottom,[{opacity:1,offset:.65},{opacity:0}],{...fold,easing:'linear'});
+    const retire = () => { oldTop.remove(); oldBottom.remove() };
+    // Remove the old paths in the completion microtask, before the finish event
+    // is queued. Both are also fully transparent at this frame on a busy device.
+    if (hinge.finished) hinge.finished.then(retire,retire);
+    else hinge.onfinish = retire;
+    return play(newBottom,[
+      {transform:'perspective(3.2em) rotateX(90deg)',opacity:.48},
+      {transform:'perspective(3.2em) rotateX(0deg)',opacity:1}
+    ],{duration:205,delay:delay+fold.duration,easing:'cubic-bezier(.2,.72,.28,1)',fill:'both'});
+  }
+  function transition(slot, old, next, mode, delay, play) {
+    if (mode === 'flip') return flip(slot, old, next, delay, play);
+    slot.replaceChildren(old, next);
+    const options = { delay, duration: 490, fill:'both', easing:'cubic-bezier(.22,.81,.2,1)' };
+    if (mode === 'fade') {
+      play(old,[{opacity:1}, {opacity:0,filter:'blur(.034em)',transform:'scale(1.06)'}], {...options,duration:320});
+      return play(next,[{opacity:0,filter:'blur(.045em)',transform:'scale(.94)'}, {opacity:1,filter:'blur(0)',transform:'none'}], {...options,delay:delay+55});
+    }
+    if (mode === 'spring') {
+      play(old,[{transform:'scale(1)'},{transform:'scale(.55)',opacity:0}], {...options,duration:175});
+      return play(next,[{transform:'translateY(24%) scale(.54)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}],
+        {...options,delay:delay+75,duration:545,easing:'cubic-bezier(.2,1.58,.36,1)'});
+    }
+    play(old,[{transform:'translateY(0)'},{transform:'translateY(-100%)'}],options);
+    return play(next,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],options);
+  }
+  const pending = new Map();
+  function settle() { for (const finish of pending.values()) finish() }
+  window.addEventListener('resize',settle);
+  window.addEventListener('luma-background',settle);
+  document.addEventListener('visibilitychange',settle);
+  return (text, mode, preview = false) => {
+    slots.forEach((slot, i) => {
+      const value = text[i];
+      const group = Math.floor(i / 2), old = slot.dataset.value;
+      if (!mode || preview || value !== old) pending.get(slot)?.();
+      if (!preview && value === old) return;
+      slot.dataset.value = value;
+      const next = glyph(value,group);
+      if (!mode || reduced.matches || !slot.animate || old == null || !slot.offsetWidth) {
+        slot.replaceChildren(next);
+        return;
+      }
+      // Cancel the entire group on interruption. A missing finish event must
+      // never leave a flap in place into the next second.
+      const running = [];
+      function play(node, frames, options) {
+        const animation = node.animate(frames,options);
+        running.push(animation);
+        return animation;
+      }
+      const motion = transition(slot,glyph(old,group),next,mode,preview ? i * 23 : 0,play);
+      const timeout = setTimeout(finish,motion.effect.getComputedTiming().endTime + 75);
+      function finish() {
+        if (pending.get(slot) !== finish) return;
+        pending.delete(slot);
+        clearTimeout(timeout);
+        for (const anim of running) {
+          anim.onfinish = anim.oncancel = null;
+          anim.cancel();
+        }
+        slot.replaceChildren(next);
+      }
+      pending.set(slot,finish);
+      motion.onfinish = motion.oncancel = finish;
+    });
+  };
+}
+
+</script>
+<script>
+'use strict';
+// Only the display and controls stay inside this rectangle. The neon rim still
+// follows the glass. CSS safe areas and native WebView insets are combined by max.
+function createLayout(config) {
+  const root = document.documentElement;
+  const stage = document.getElementById('stage');
+  const surface = document.getElementById('surface');
+  const header = surface.querySelector('.top');
+  const dock = surface.querySelector('.dock');
+  const calendar = document.getElementById('calendar');
+  const clock = surface.querySelector('.clock');
+  const visual = surface.querySelector('.visual');
+  const mark = surface.querySelector('.watermark');
+  const px = value => value.toFixed(2) + 'px';
+  const clamp = (min, value, max) => Math.min(max,Math.max(min,value));
+  window.onLumaInsets = (...values) => {
+    ['top','right','bottom','left','corner'].forEach((edge,i) => {
+      root.style.setProperty('--native-' + edge,px((values[i] || 0) / window.devicePixelRatio));
+    });
+    fit();
+  };
+  function fit() {
+    const w = surface.clientWidth, h = surface.clientHeight;
+    if (!w || !h) return;
+    const hidden = stage.classList.contains('immersive');
+    const stacked = config.direction === 'portrait' || (config.direction === 'auto' && w < h * .9);
+    stage.classList.toggle('stacked',stacked);
+    // Breakpoints refer to usable content, including split windows, not device names.
+    surface.classList.toggle('compact',w < 685);
+    surface.classList.toggle('narrow',w < 515);
+    surface.classList.toggle('small',w < 375);
+    surface.classList.toggle('tiny',w < 335);
+    surface.classList.toggle('micro',w < 300);
+    surface.classList.toggle('short',h < 495);
+    surface.classList.toggle('low',h < 310);
+    surface.classList.toggle('mark-below',w < 655 && config.withMark);
+
+    // Measure the real control heights, even when the OS scales UI text.
+    const margin = clamp(9,Math.min(w,h)*.038,52);
+    const top = hidden ? margin : header.offsetTop + header.offsetHeight;
+    const bottom = hidden ? Math.min(h-margin, config.withMark ? mark.offsetTop-5 : h) : dock.offsetTop;
+    const room = Math.max(1,bottom-top);
+    let dateSize = clamp(12,Math.min(w*.043,h*(stacked?.035:.038)),40);
+    calendar.style.fontSize = px(dateSize);
+    const limit = w - margin * 2;
+    if (calendar.offsetWidth > limit) {
+      dateSize *= limit/calendar.offsetWidth;
+      calendar.style.fontSize = px(dateSize);
+    }
+    const dateHeight = calendar.offsetHeight;
+    const gap = dateHeight ? clamp(3,room*(stacked?.028:.042),48) : 0;
+    calendar.style.bottom = `calc(100% + ${px(gap)})`;
+    const waveRoom = config.waves && visual ? room * (stacked ? .172 : .27) : 0;
+    // SVG cells are 2:3. Account for separators, stacked row gaps and the
+    // smaller seconds line without measuring in-flight transforms or glyphs.
+    const cols = stacked ? 4/3 : config.withSeconds ? 4.6 : 4/1.5 + .3;
+    const rows = !stacked ? 1 : config.withSeconds ? 2.052 + 1.36*.252 : 2.026;
+    const width = Math.min(limit,w*(hidden ? .94 : .904));
+    const available = room - waveRoom - dateHeight - gap;
+    const unit = Math.max(1,Math.min(width/cols,available*(hidden ? .96 : .912)/rows));
+    const digitsHeight = unit*rows;
+    const whitespace = Math.max(0,available - digitsHeight);
+    // When width limits the clock, give some of the extra height to the waves.
+    const center = top + whitespace*(waveRoom ? .43 : .5) + dateHeight + gap + digitsHeight/2;
+    clock.style.top = px(center);
+    clock.style.fontSize = px(unit);
+    if (waveRoom) {
+      const space = bottom - center - digitsHeight/2;
+      const middle = center + digitsHeight/2 + space*.5;
+      visual.style.top = px(middle);
+      visual.style.height = px(Math.min(space*1.02,room*(stacked ? .24 : .39)));
+    }
+  }
+  const observer = new ResizeObserver(fit);
+  for (const element of [surface,header,dock,mark]) observer.observe(element);
+  window.addEventListener('resize',fit);
+  window.visualViewport?.addEventListener('resize',fit);
+  document.fonts?.ready.then(fit);
+  return fit;
+}
+
+</script>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const native = window.LumaAndroid;
+  const modes = [...document.querySelectorAll('[data-mode]')];
+  const pure = document.documentElement.dataset.edition === 'pure';
+  const keyName = pure ? 'luma.pure.v1' : 'luma.v1';
+  const themes = pure ? { 黑底白字:['#000','#fff'], 白底黑字:['#fff','#000'] } : {
+    极光: ['#39f4ff','#3688ff','#8955ff','#ec66ff'],
+    深海: ['#58ffde','#22cfff','#3272ff','#749aff'],
+    日落: ['#ffce75','#ff855e','#fe5179','#f881df'],
+    星芋: ['#eab3ff','#b58aff','#7963ff','#5ca7ff'],
+    青柠: ['#d9ff72','#59f59d','#15ceb8','#52e9ff']
+  };
+  const defaults = {mode:'roll', direction:'auto', theme:pure ? '黑底白字' : '极光', hour24:true, withSeconds:true, withDate:!pure, waves:!pure, neon:!pure, withMark:true, keepAwake:false};
+  const config = {...defaults};
+  try {
+    const saved = JSON.parse(localStorage.getItem(keyName));
+    for (const key in config) if (typeof saved?.[key] === typeof config[key]) config[key] = saved[key];
+  } catch { /* The clock also works without storage. */ }
+  if (pure) {
+    config.neon = config.waves = false;
+    $('invertButton').hidden = $('markOption').hidden = false;
+    $('themeTitle').textContent = '黑白配色';
+    $('themes').setAttribute('aria-label','黑白配色');
+    $('invertButton').addEventListener('click',() => {
+      config.theme = config.theme === '黑底白字' ? '白底黑字' : '黑底白字';
+      apply();
+      save();
+    });
+  }
+  if (!Object.prototype.hasOwnProperty.call(themes,config.theme)) config.theme = defaults.theme;
+  if (!modes.some(button => config.mode === button.dataset.mode)) config.mode = defaults.mode;
+  function save() {
+    try { localStorage.setItem(keyName, JSON.stringify(config)) } catch {}
+  }
+
+  const directionButtons = [...document.querySelectorAll('[data-direction]')];
+  if (!['auto','landscape','portrait'].includes(config.direction)) config.direction = 'auto';
+  const layout = createLayout(config);
+  function chooseDirection(direction) {
+    config.direction = direction;
+    for (const button of directionButtons) {
+      const selected = button.dataset.direction === direction;
+      button.setAttribute('aria-pressed',String(selected));
+      button.title = selected ? '恢复自动旋转' : button.textContent;
+    }
+    layout();
+    if (native) native.setOrientation(direction);
+    else if (direction === 'auto') screen.orientation?.unlock?.();
+    else screen.orientation?.lock?.(direction).catch(() => {}); // CSS layout also works without a device lock.
+  }
+  let toastTimer;
+  function notify(text, delay = 1700) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = text;
+    $('toast').classList.add('show');
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'),delay);
+  }
+  directionButtons.forEach(button => button.addEventListener('click',() => {
+    const next = button.dataset.direction === config.direction ? 'auto' : button.dataset.direction;
+    chooseDirection(next);
+    save();
+    notify(next === 'auto' ? '已恢复自动旋转' : `已切换到${button.textContent}，再点恢复自动`);
+  }));
+  chooseDirection(config.direction);
+
+  const draw = createClock(pure);
+  const lights = pure ? null : createLights(createSound());
+  const two = n => String(n).padStart(2,'0');
+  let timer, day;
+  function refresh(animate = true, preview = false) {
+    const now = new Date();
+    const hour = config.hour24 ? now.getHours() : (now.getHours()%12 || 12);
+    const parts = [hour,now.getMinutes(),now.getSeconds()].map(two);
+    const dateChanged = day !== now.toDateString();
+    if (dateChanged) {
+      day = now.toDateString();
+      $('date').textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+      $('weekday').textContent = '星期' + '日一二三四五六'[now.getDay()];
+    }
+    $('period').hidden = config.hour24;
+    $('calendar').hidden = config.hour24 && !config.withDate;
+    $('period').textContent = now.getHours() < 12 ? 'AM' : 'PM';
+    $('time').dateTime = [now.getHours(),now.getMinutes(),now.getSeconds()].map(two).join(':');
+    $('time').setAttribute('aria-label', parts.slice(0,config.withSeconds ? 3 : 2).join(':') + (config.hour24 ? '' : ' '+$('period').textContent));
+    if (!animate || dateChanged) layout();
+    draw(parts.join(''),animate ? config.mode : null,preview);
+    // Resync to the next wall-clock boundary; a suspended tab never accumulates drift.
+    clearTimeout(timer);
+    if (!document.hidden) timer = setTimeout(refresh,1005 - (Date.now()%1000));
+  }
+
+  function changeMode(index, preview = true) {
+    index = (index + modes.length) % modes.length;
+    config.mode = modes[index].dataset.mode;
+    $('modes').style.setProperty('--mode',index);
+    modes.forEach((el,i) => el.setAttribute('aria-pressed',String(i === index)));
+    if (preview) { save(); refresh(true,true) }
+  }
+  const modeIndex = () => modes.findIndex(el => el.dataset.mode === config.mode);
+  modes.forEach((el,i) => el.addEventListener('click',() => changeMode(i)));
+  changeMode(modeIndex(),false);
+
+  function apply() {
+    const palette = themes[config.theme];
+    if (pure) {
+      const light = config.theme === '白底黑字';
+      document.documentElement.classList.toggle('light',light);
+      document.querySelector('meta[name=theme-color]').content = palette[0];
+      const title = light ? '切换为黑底白字' : '切换为白底黑字';
+      $('invertButton').title = title;
+      $('invertButton').setAttribute('aria-label',title);
+    } else {
+      for (let i=0;i<4;i++) document.documentElement.style.setProperty('--'+'abcd'[i],palette[i]);
+    }
+    for (const button of $('themes').children) button.setAttribute('aria-pressed', String(button.dataset.theme === config.theme));
+    for (const [key,name] of [['withSeconds','sec'],['withDate','date'],['neon','neon'],['waves','waves'],['withMark','mark']]) {
+      stage.classList.toggle('no-'+name,!config[key]);
+    }
+    refresh(false);
+    lights?.(palette,config.neon,config.waves);
+  }
+  for (const [title,palette] of Object.entries(themes)) {
+    const el = document.createElement('button');
+    el.dataset.theme = title;
+    el.innerHTML = pure ? `<i style="background:${palette[0]};color:${palette[1]}">12:34</i>${title}` : `<i style="background:linear-gradient(128deg,${palette.join(',')})"><svg class="icon"><use href="#tick"/></svg></i>${title}`;
+    el.addEventListener('click',() => { config.theme = title; apply(); save() });
+    $('themes').append(el);
+  }
+  for (const toggle of document.querySelectorAll('input[role=switch]')) {
+    toggle.checked = config[toggle.id];
+    toggle.addEventListener('change',() => {
+      config[toggle.id] = toggle.checked;
+      if (toggle.id === 'keepAwake') wake();
+      else apply();
+      save();
+    });
+  }
+  apply();
+
+  let sentinel, requesting = false;
+  async function wake() {
+    if (native) {
+      native.keepScreenOn(config.keepAwake && !document.hidden);
+      return;
+    }
+    if (!navigator.wakeLock) {
+      $('keepAwake').disabled = true;
+      $('keepAwake').checked = false;
+      $('wakeInfo').hidden = false;
+      $('wakeInfo').textContent = window.isSecureContext ? '当前浏览器不支持' : '请使用 HTTPS 或 localhost 打开';
+      return;
+    }
+    if (!config.keepAwake || document.hidden) {
+      $('wakeInfo').hidden = true;
+      const old = sentinel;
+      sentinel = null;
+      await old?.release();
+      return;
+    }
+    if (sentinel || requesting) return;
+    requesting = true;
+    try {
+      const lease = await navigator.wakeLock.request('screen');
+      if (!config.keepAwake || document.hidden) return await lease.release();
+      sentinel = lease;
+      $('wakeInfo').hidden = true;
+      lease.addEventListener('release',() => {
+        if (sentinel === lease) {
+          sentinel = null;
+          $('wakeInfo').textContent = '系统已暂停常亮，可重新开启';
+          $('wakeInfo').hidden = false;
+        }
+      });
+    } catch {
+      $('wakeInfo').textContent = '系统未允许常亮，请检查省电设置';
+      $('wakeInfo').hidden = false;
+      config.keepAwake = $('keepAwake').checked = false;
+      save();
+    } finally { requesting = false }
+  }
+  wake();
+  document.addEventListener('visibilitychange', () => { wake(); refresh(false) });
+  window.addEventListener('pageshow',() => refresh(false));
+  window.addEventListener('luma-resume',() => refresh(false));
+
+  for (const id of (pure ? ['settings'] : ['music','settings'])) {
+    const dialog = $(id+'Sheet');
+    $(id+'Button').addEventListener('click',() => { dialog.showModal(); dialog.scrollTop = 0 });
+    dialog.querySelector('.close').addEventListener('click',() => dialog.close());
+    dialog.addEventListener('click',event => { if (event.target === dialog) dialog.close() });
+    const handle = dialog.querySelector('.handle');
+    let startY;
+    handle.addEventListener('pointerdown',event => { startY = event.clientY; handle.setPointerCapture(event.pointerId) });
+    handle.addEventListener('pointerup',event => { if (event.clientY - startY > 38) dialog.close() });
+  }
+
+  let fullFallback = false;
+  const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function controls(hide) {
+    if (stage.classList.contains('immersive') === hide) return;
+    const sections = [...document.querySelectorAll('.clock,.visual')];
+    const before = sections.map(el => el.getBoundingClientRect());
+    stage.classList.toggle('immersive',hide);
+    layout();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sections.forEach((el,index) => {
+        el.getAnimations().forEach(animation => animation.cancel());
+        const a = before[index], b = el.getBoundingClientRect();
+        if (!b.height || !el.animate) return;
+        const dy = a.top + a.height/2 - b.top - b.height/2;
+        el.animate([
+          {transform:`translate(-50%, -50%) translateY(${dy}px) scale(${a.width/b.width},${a.height/b.height})`},
+          {transform:'translate(-50%, -50%)'}
+        ], {duration:550, easing:'cubic-bezier(.22,1.07,.32,1)'});
+      });
+    }
+    document.querySelectorAll('.chrome').forEach(el => el.inert = hide);
+    if (!hide) $('toast').classList.remove('show');
+  }
+  function fullIcon() {
+    const on = fullscreen() || fullFallback;
+    const label = on ? '退出全屏' : '进入全屏';
+    $('fullButton').title = label;
+    $('fullButton').setAttribute('aria-label',label);
+    $('fullButton').querySelector('use').setAttribute('href',on ? '#shrink' : '#expand');
+  }
+  function syncFull() {
+    fullFallback = false;
+    fullIcon();
+    controls(!!fullscreen());
+  }
+  document.addEventListener('fullscreenchange',syncFull);
+  document.addEventListener('webkitfullscreenchange',syncFull);
+  async function toggleFull() {
+    if (native) {
+      controls(true);
+      notify('轻点屏幕显示控制栏');
+      return;
+    }
+    if (fullscreen()) {
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      return;
+    }
+    if (fullFallback) return syncFull();
+    const root = document.documentElement;
+    try {
+      const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!enter) throw new Error('standalone');
+      await enter.call(root,{ navigationUI:'hide' });
+    } catch {
+      fullFallback = true;
+      fullIcon();
+    }
+    controls(true);
+    const home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+    notify(fullFallback && !home ? (ios ? '轻点屏幕显示控制栏。也可在 Safari 中分享，添加到主屏幕后打开。' : '已隐藏控制栏，轻点屏幕可恢复。浏览器未允许全屏。') : '轻点屏幕显示控制栏', fullFallback ? 3800 : 1900);
+  }
+  $('fullButton').addEventListener('click',toggleFull);
+
+  if (native) window.onLumaBack = () => {
+    const dialog = document.querySelector('dialog[open]');
+    if (dialog) dialog.close();
+    else if (stage.classList.contains('immersive')) controls(false);
+    else return false;
+    return true;
+  };
+
+  let start;
+  stage.addEventListener('pointerdown',e => {
+    start = e.isPrimary && e.button === 0 && !e.target.closest('button,nav,#modes') ? [e.clientX,e.clientY] : null;
+  });
+  stage.addEventListener('pointercancel',() => { start = null });
+  stage.addEventListener('pointerup',e => {
+    if (!start) return;
+    const dx = e.clientX - start[0], dy = e.clientY - start[1];
+    start = null;
+    if (Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.4) changeMode(modeIndex() + (dx<0 ? 1 : -1));
+    else if (Math.hypot(dx,dy)<10) controls(!stage.classList.contains('immersive'));
+  });
+  document.addEventListener('keydown',e => {
+    if (e.metaKey || e.altKey || e.ctrlKey || document.querySelector('dialog[open]')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') changeMode(modeIndex()+(e.key === 'ArrowRight' ? 1 : -1));
+    if (e.key === 'Escape' && !fullscreen()) syncFull();
+    if (e.key.toLowerCase() === 'f') toggleFull();
+    if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); controls(!stage.classList.contains('immersive')) }
+  });
+  // Give first-time users a chance to discover the controls. Do not hide
+  // the strip while the user is interacting with it or reading a dialog.
+  if (pure) {
+    const timer = setTimeout(() => {
+      if (!document.querySelector('dialog[open]') && !document.hidden) controls(true);
+    },4500);
+    for (const type of ['keydown','pointerdown']) {
+      document.addEventListener(type,() => clearTimeout(timer),{once:true});
+    }
+  }
+
+})();
+
+</script>
+</body>
+</html>

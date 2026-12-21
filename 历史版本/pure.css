@@ -1,0 +1,38 @@
+/* This sheet is bundled only with the monochrome edition. */
+:root {
+  --bg: #000; --paper: #fff; --quiet: #b5b5b5; --line: #333; --panel: #111;
+  --raised: #1b1b1b; --off: #484848; --a: var(--paper); --b: var(--paper);
+  --c: var(--paper); --d: var(--paper); color-scheme: dark;
+}
+:root.light {
+  --bg: #fff; --paper: #000; --quiet: #555; --line: #ddd; --panel: #f7f7f7;
+  --raised: #eee; --off: #bbb; color-scheme: light;
+}
+.brand, #calendar, #themes [aria-pressed=true], #modes button:hover { color: var(--paper) }
+.brand svg { filter: none }
+#calendar i, .colon::before, .colon::after { background: currentColor; box-shadow: none }
+.stacked .seconds::before, .stacked .seconds::after { content: none }
+.watermark { color: var(--paper); opacity: .46 }
+.glass, #modes, dialog, #toast {
+  color: var(--paper); background: var(--panel); border: 1px solid var(--line);
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.directions button, #modes button, #themes button, h3, .footnote, .name small { color: var(--quiet) }
+#selection, .directions button[aria-pressed=true], input:checked + .switch {
+  color: var(--bg); background: var(--paper); box-shadow: none; border: 0;
+}
+#modes button[aria-pressed=true] { color: var(--bg) }
+#themes { gap: 12px }
+#themes button { width: 50%; font-size: 13px; letter-spacing: .02em }
+#themes i {
+  width: calc(100% - 10px); height: 64px; border-radius: 14px; border: 1px solid var(--line);
+  font: 500 26px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: -.025em;
+}
+#themes [aria-pressed=true] i { outline-color: var(--paper) }
+dialog::backdrop { background: #0005 }
+.rows, .close { background: var(--raised); box-shadow: none }
+.row + .row::before, .handle { background: var(--line) }
+.switch { background: var(--off) }
+.switch::after { background: #fff }
+input:checked + .switch::after { background: var(--bg) }
+@media (max-height: 450px) { #themes i { height: 42px; font-size: 21px } }
